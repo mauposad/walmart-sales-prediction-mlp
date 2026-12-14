@@ -31,9 +31,6 @@ models/*.joblib
 .coverage
 htmlcov/
 
-# Streamlit
-.streamlit/secrets.toml
-
 # Editors / OS
 .vscode/
 .idea/
