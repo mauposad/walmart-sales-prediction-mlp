@@ -99,6 +99,7 @@ def build_mlp(n_features: int = len(FEATURES)):
     import keras
     from keras import layers
 
+    keras.backend.clear_session()  # avoid graph build-up / retracing across runs
     model = keras.Sequential(
         [
             keras.Input(shape=(n_features,)),

@@ -27,8 +27,7 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5", "jupyter>=1.0", "nbstripout>=0.7"]
 
 [project.scripts]
-walmart-mlp = "walmart_mlp.train:main"
-walmart-mlp-report = "walmart_mlp.report:main"
+walmart-mlp = "walmart_mlp.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
