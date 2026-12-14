@@ -32,8 +32,15 @@ def sales_by_store(df: pd.DataFrame, out: Path, highlight: int = 36) -> Path:
     palette = {s: ("#d62728" if s == highlight else "#9ecae1") for s in order}
     fig, ax = plt.subplots(figsize=(14, 4.5))
     sns.boxplot(
-        data=df, x="Store", y=TARGET, order=order, hue="Store", palette=palette,
-        legend=False, fliersize=1.5, ax=ax,
+        data=df,
+        x="Store",
+        y=TARGET,
+        order=order,
+        hue="Store",
+        palette=palette,
+        legend=False,
+        fliersize=1.5,
+        ax=ax,
     )
     ax.yaxis.set_major_formatter(MILLIONS)
     ax.set_title(f"Weekly sales by store (sorted by median; Store {highlight} in red)")
@@ -92,7 +99,8 @@ def error_vs_baseline(results: list[ExperimentResult], out: Path) -> Path:
     fig, ax = plt.subplots(figsize=(10, 3.8))
     bars = ax.barh(names, ratios, color=colors)
     ax.axvline(1.0, color="black", ls="--", lw=1)
-    ax.text(1.0, len(names) - 0.45, "  baseline (predict the training mean)", va="bottom", fontsize=9)
+    label = "  baseline (predict the training mean)"
+    ax.text(1.0, len(names) - 0.45, label, va="bottom", fontsize=9)
     for bar, x in zip(bars, ratios, strict=True):
         ax.text(x + 0.05, bar.get_y() + bar.get_height() / 2, f"{x:.2f}×", va="center")
     ax.invert_yaxis()

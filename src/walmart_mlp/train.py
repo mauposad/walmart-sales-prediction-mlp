@@ -25,7 +25,7 @@ log = logging.getLogger("walmart_mlp")
 
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("--data", type=Path, default=None, help="Path to Walmart.csv (default: download)")
+    p.add_argument("--data", type=Path, help="Path to Walmart.csv (default: download)")
     p.add_argument("--epochs", type=int, default=100)
     p.add_argument("--reports-dir", type=Path, default=ROOT / "reports")
     p.add_argument("--models-dir", type=Path, default=ROOT / "models")
