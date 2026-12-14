@@ -40,3 +40,6 @@ Thumbs.db
 # Secrets
 .env
 kaggle.json
+
+# Original coursework notebook (kept locally as source material, not part of the repo)
+/*.ipynb
