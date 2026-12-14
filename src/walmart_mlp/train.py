@@ -17,7 +17,8 @@ from pathlib import Path
 import joblib
 
 from . import data, plots
-from .model import DEFAULT_EXPERIMENTS, run_experiment
+from .config import load_config
+from .model import run_experiment
 
 ROOT = Path(__file__).resolve().parents[2]
 log = logging.getLogger("walmart_mlp")
@@ -44,7 +45,8 @@ def main(argv=None) -> None:
     plots.feature_distributions(df, fig_dir / "feature_distributions.png")
 
     results, best = [], None
-    for cfg in DEFAULT_EXPERIMENTS:
+    notebook_runs = [e for e in load_config().experiments if e.group == "notebook"]
+    for cfg in notebook_runs:
         cfg = dataclasses.replace(cfg, epochs=args.epochs)
         log.info("Training %s ...", cfg.name)
         result, model, x_scaler, y_scaler = run_experiment(df, cfg)

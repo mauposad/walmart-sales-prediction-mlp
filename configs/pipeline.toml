@@ -1,0 +1,60 @@
+# Pipeline configuration for the Walmart weekly-sales MLP study.
+#
+# The "notebook" group reproduces the four runs from the original coursework
+# notebook exactly (same features, architecture, split, epochs and seed).
+# The "extended" group adds the follow-up experiments that explain those results.
+
+seed = 1693
+
+[paths]
+raw_csv       = "data/raw/Walmart.csv"
+processed_csv = "data/processed/walmart_clean.csv"
+reports_dir   = "reports"
+models_dir    = "models"
+site_dir      = "docs"
+
+# ---- notebook replication -------------------------------------------------
+
+[[experiments]]
+name  = "Run 1 · All stores, raw $"
+group = "notebook"
+standardize_target = false
+
+[[experiments]]
+name  = "Run 2 · All stores, standardized"
+group = "notebook"
+standardize_target = true
+
+[[experiments]]
+name  = "Run 3 · Store 36, raw $"
+group = "notebook"
+store = 36
+standardize_target = false
+
+[[experiments]]
+name  = "Run 4 · Store 36, standardized"
+group = "notebook"
+store = 36
+standardize_target = true
+
+# ---- extended experiments -------------------------------------------------
+
+[[experiments]]
+name   = "Store 36, standardized, 500 epochs"
+group  = "extended"
+store  = 36
+standardize_target = true
+epochs = 500
+
+[[experiments]]
+name  = "Store 36, linear regression"
+group = "extended"
+store = 36
+model = "linear"
+standardize_target = true
+
+[[experiments]]
+name  = "All stores, linear regression"
+group = "extended"
+model = "linear"
+standardize_target = true

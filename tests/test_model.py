@@ -1,11 +1,9 @@
-import dataclasses
-
 import numpy as np
 import pytest
 
 from walmart_mlp import data
+from walmart_mlp.config import load_config
 from walmart_mlp.model import (
-    DEFAULT_EXPERIMENTS,
     ExperimentConfig,
     build_mlp,
     regression_metrics,
@@ -21,9 +19,22 @@ def test_architecture_matches_coursework():
     assert model.count_params() == (3 * 4 + 4) + (4 * 2 + 2) + (2 * 1 + 1)
 
 
-def test_default_experiments_cover_the_four_runs():
-    combos = {(c.store, c.standardize_target) for c in DEFAULT_EXPERIMENTS}
-    assert combos == {(None, False), (None, True), (36, False), (36, True)}
+def test_config_replicates_the_four_notebook_runs():
+    cfg = load_config()
+    notebook = [e for e in cfg.experiments if e.group == "notebook"]
+    combos = {(e.store, e.standardize_target, e.model, e.epochs) for e in notebook}
+    assert combos == {
+        (None, False, "mlp", 100),
+        (None, True, "mlp", 100),
+        (36, False, "mlp", 100),
+        (36, True, "mlp", 100),
+    }
+    assert all(e.seed == 1693 for e in cfg.experiments)
+
+
+def test_unknown_model_type_is_rejected():
+    with pytest.raises(ValueError, match="model"):
+        ExperimentConfig("t", True, model="xgboost")
 
 
 def test_scalers_are_fit_on_training_split_only(raw_df):
@@ -50,7 +61,7 @@ def test_regression_metrics_perfect_prediction():
 
 def test_run_experiment_end_to_end_is_deterministic(raw_df):
     df = data.clean(raw_df)
-    cfg = dataclasses.replace(DEFAULT_EXPERIMENTS[1], epochs=3)
+    cfg = ExperimentConfig("t", standardize_target=True, epochs=3)
     r1, *_ = run_experiment(df, cfg)
     r2, *_ = run_experiment(df, cfg)
     assert r1.n_test == len(r1.y_pred) == len(r1.y_test)
@@ -58,3 +69,12 @@ def test_run_experiment_end_to_end_is_deterministic(raw_df):
     np.testing.assert_allclose(r1.y_pred, r2.y_pred)
     # predictions are returned in dollars, not standardized units
     assert r1.y_pred.mean() > 1e5
+
+
+def test_linear_experiment(raw_df):
+    df = data.clean(raw_df)
+    result, *_ = run_experiment(df, ExperimentConfig("t", True, store=36, model="linear"))
+    assert result.history == {}
+    # synthetic sales are linear in CPI/unemployment, so OLS should fit well
+    assert result.metrics["r2"] > 0.5
+    assert result.metrics["mae"] < result.baseline["mae"]

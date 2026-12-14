@@ -7,7 +7,7 @@ name = "walmart-mlp"
 version = "1.0.0"
 description = "Predicting Walmart weekly store sales from macroeconomic indicators with a small Keras MLP."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "mauposad" }]
 dependencies = [
@@ -35,7 +35,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

@@ -14,6 +14,9 @@ Two methodological fixes over the notebook version:
    data before splitting, which leaks test-set statistics).
 2. A naive "predict the training mean" baseline is reported alongside each run,
    so the MLP's error can be judged against something meaningful.
+
+Experiments can also use ``model="linear"`` (ordinary least squares on the same
+standardized features) as a reference point for the network.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -37,23 +41,26 @@ class ExperimentConfig:
     name: str
     standardize_target: bool
     store: int | None = None  # None = all stores
+    model: str = "mlp"  # "mlp" | "linear"
+    group: str = "notebook"
     epochs: int = 100
     batch_size: int = 50
     test_size: float = 0.4
     seed: int = SEED
 
+    def __post_init__(self) -> None:
+        if self.model not in ("mlp", "linear"):
+            raise ValueError(f"Unknown model type {self.model!r}")
+
     @property
     def slug(self) -> str:
         scope = f"store{self.store}" if self.store else "all"
-        return f"{scope}_{'std' if self.standardize_target else 'raw'}"
-
-
-DEFAULT_EXPERIMENTS: list[ExperimentConfig] = [
-    ExperimentConfig("Run 1 · All stores, raw $", standardize_target=False),
-    ExperimentConfig("Run 2 · All stores, standardized", standardize_target=True),
-    ExperimentConfig("Run 3 · Store 36, raw $", standardize_target=False, store=36),
-    ExperimentConfig("Run 4 · Store 36, standardized", standardize_target=True, store=36),
-]
+        parts = [scope, "std" if self.standardize_target else "raw"]
+        if self.model == "linear":
+            parts.append("linear")
+        elif self.epochs != 100:
+            parts.append(f"{self.epochs}ep")
+        return "_".join(parts)
 
 
 @dataclass
@@ -140,17 +147,22 @@ def run_experiment(df: pd.DataFrame, cfg: ExperimentConfig, verbose: int = 0):
     ytr = y_scaler.transform(y_train) if y_scaler else y_train
     yte = y_scaler.transform(y_test) if y_scaler else y_test
 
-    model = build_mlp(Xtr.shape[1])
-    hist = model.fit(
-        Xtr,
-        ytr,
-        validation_data=(Xte, yte),
-        epochs=cfg.epochs,
-        batch_size=cfg.batch_size,
-        verbose=verbose,
-    )
-
-    pred = model.predict(Xte, verbose=0)
+    if cfg.model == "linear":
+        model = LinearRegression().fit(Xtr, ytr)
+        history: dict[str, list[float]] = {}
+        pred = model.predict(Xte).reshape(-1, 1)
+    else:
+        model = build_mlp(Xtr.shape[1])
+        hist = model.fit(
+            Xtr,
+            ytr,
+            validation_data=(Xte, yte),
+            epochs=cfg.epochs,
+            batch_size=cfg.batch_size,
+            verbose=verbose,
+        )
+        history = {k: [float(v) for v in vals] for k, vals in hist.history.items()}
+        pred = model.predict(Xte, verbose=0)
     if y_scaler:
         pred = y_scaler.inverse_transform(pred)
 
@@ -161,7 +173,7 @@ def run_experiment(df: pd.DataFrame, cfg: ExperimentConfig, verbose: int = 0):
         config=cfg,
         metrics=regression_metrics(y_true, y_hat),
         baseline=regression_metrics(y_true, baseline_pred),
-        history={k: [float(v) for v in vals] for k, vals in hist.history.items()},
+        history=history,
         y_test=y_true,
         y_pred=y_hat,
         n_train=len(X_train),
