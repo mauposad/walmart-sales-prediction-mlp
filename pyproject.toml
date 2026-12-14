@@ -32,6 +32,9 @@ walmart-mlp = "walmart_mlp.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+walmart_mlp = ["pipeline/templates/*.j2"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

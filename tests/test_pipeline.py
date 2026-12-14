@@ -31,6 +31,11 @@ def test_full_pipeline_quick(raw_df, tmp_path):
     ]:
         assert (figs / rel).exists(), rel
     assert any(cfg.paths.models_dir.glob("*.keras"))
+
+    html = (cfg.paths.site_dir / "index.html").read_text()
+    assert html.startswith("<!DOCTYPE html>")
+    assert '<script id="report-data" type="application/json">' in html
+    assert "Run 4 · Store 36, standardized" in html
     shutil.rmtree(tmp_path)
 
 

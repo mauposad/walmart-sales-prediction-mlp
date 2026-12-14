@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walmart Weekly Sales · MLP case study</title>
+<meta name="description" content="Can a tiny neural network predict Walmart weekly sales from CPI, unemployment and fuel price? A reproducible case study.">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f7f7f5;
+    --surface-1: #ffffff;
+    --border: #e3e3df;
+    --grid: #ececec;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #257de0;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-muted: #b9c7d8;
+    --ref-line: #191919;
+    --code-bg: #f0f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-0: #121212;
+      --surface-1: #191919;
+      --border: #2e2e2e;
+      --grid: #2a2a2a;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent: #338ced;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-muted: #3d4a5a;
+      --ref-line: #efefef;
+      --code-bg: #232323;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #121212;
+    --surface-1: #191919;
+    --border: #2e2e2e;
+    --grid: #2a2a2a;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-muted: #3d4a5a;
+    --ref-line: #efefef;
+    --code-bg: #232323;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; }
+  a { color: var(--accent); }
+  header .eyebrow {
+    text-transform: uppercase; letter-spacing: .08em; font-size: 12px;
+    color: var(--text-secondary); font-weight: 600;
+  }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 8px 0 12px; }
+  h2 { font-size: 24px; margin: 56px 0 8px; }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  .lede { font-size: 18px; color: var(--text-secondary); max-width: 720px; margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+  .toolbar { position: fixed; top: 12px; right: 12px; z-index: 5; }
+  .toolbar button {
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  p { max-width: 760px; }
+  .muted { color: var(--text-secondary); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 32px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .tile .value { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile .label { font-size: 14px; color: var(--text-secondary); margin-top: 6px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .card .title { font-weight: 600; font-size: 15px; }
+  .card .subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+  .chart { width: 100%; height: 360px; }
+  .chart.tall { height: 420px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .controls button {
+    border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);
+    border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr.group td { text-align: left; font-weight: 600; color: var(--text-secondary); padding-top: 16px; }
+  .table-wrap { overflow-x: auto; }
+
+  .findings { counter-reset: f; list-style: none; padding: 0; max-width: 780px; }
+  .findings li { counter-increment: f; position: relative; padding-left: 40px; margin: 14px 0; }
+  .findings li::before {
+    content: counter(f); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center;
+  }
+  .callout { border-left: 3px solid var(--series-2); background: var(--surface-1); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 780px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  footer { margin-top: 64px; font-size: 13px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="toolbar"><button id="theme-toggle" type="button" aria-label="Toggle dark mode">◐ Theme</button></div>
+<main>
+
+<header>
+  <div class="eyebrow">Deep learning case study</div>
+  <h1>Can a tiny neural network read the economy?</h1>
+  <p class="lede">
+    Predicting Walmart's weekly store sales from three macroeconomic indicators (CPI,
+    unemployment and fuel price) with a 33-parameter multilayer perceptron, and finding out
+    why it first appeared to learn nothing at all.
+  </p>
+  <div class="meta">
+    <span>{{ '{:,}'.format(eda.n_rows) }} weekly rows · {{ eda.n_stores }} stores · {{ eda.date_min }} → {{ eda.date_max }}</span>
+    <span>Keras · scikit-learn · seed 1693</span>
+    <a href="https://github.com/mauposad/walmart-sales-prediction-mlp">Source on GitHub</a>
+  </div>
+</header>
+
+{% set s36 = r.get('store36_std') %}
+{% set s36_long = r.get('store36_std_500ep') %}
+{% set s36_lin = r.get('store36_std_linear') %}
+{% set all_std = r.get('all_std') %}
+<section class="tiles" aria-label="Headline numbers">
+  <div class="tile">
+    <div class="value">{{ eda.between_store_variance_share | pct }}</div>
+    <div class="label">of sales variance is explained by <em>which store</em> it is, which macro features can't capture</div>
+  </div>
+  {% if s36 and s36_long %}
+  <div class="tile">
+    <div class="value">{{ '%.2f' % s36.metrics.r2 }} → {{ '%.2f' % s36_long.metrics.r2 }}</div>
+    <div class="label">Store {{ eda.focus_store }} R² after training for 500 epochs instead of 100</div>
+  </div>
+  {% endif %}
+  {% if s36_lin %}
+  <div class="tile">
+    <div class="value">{{ '%.2f' % s36_lin.metrics.r2 }}</div>
+    <div class="label">R² for plain linear regression on the same features, the best model here</div>
+  </div>
+  {% endif %}
+  <div class="tile">
+    <div class="value">{{ '%+.2f' % eda.corr_focus_store.CPI }}</div>
+    <div class="label">correlation between CPI and weekly sales within Store {{ eda.focus_store }}</div>
+  </div>
+</section>
+
+<h2>Key findings</h2>
+<ol class="findings">
+  <li><strong>Standardize the target.</strong> With sales in raw dollars, Adam's steps are far too small to
+      move the output from 0 to ~$10<sup>6</sup>, so both raw-dollar runs predict ≈ $0 throughout.</li>
+  {% if s36 %}
+  <li><strong>The coursework's "best" model had learned nothing.</strong> Run 4 has the lowest error, but its
+      MAE ({{ s36.metrics.mae | usd }}) matches simply predicting the average ({{ s36.baseline.mae | usd }}).
+      It outputs a near-constant value. Only a naive baseline reveals this.</li>
+  {% endif %}
+  {% if s36_long %}
+  <li><strong>It was undertrained, not under-informed.</strong> {{ s36.n_train }} training rows at batch size 50 means 100 epochs is only
+      ~200 gradient steps. At 500 epochs, R² rises to {{ '%.2f' % s36_long.metrics.r2 }} and MAE falls to {{ s36_long.metrics.mae | usd }}.</li>
+  {% endif %}
+  {% if s36_lin %}
+  <li><strong>Linear regression still wins.</strong> Within one store, the relationship is close to linear,
+      and OLS reaches R² {{ '%.2f' % s36_lin.metrics.r2 }} with no tuning.</li>
+  {% endif %}
+  <li><strong>One model for all stores can't work with these features.</strong> Store identity explains
+      {{ eda.between_store_variance_share | pct }} of the variance, and no all-store model exceeds
+      R² {{ '%.2f' % all_std.metrics.r2 if all_std else '0.1' }}.</li>
+</ol>
+
+<h2>1 · The data</h2>
+<p>
+  Sales levels differ enormously between stores: median weekly sales range from {{ median_lo | usd }}
+  at the smallest store to {{ median_hi | usd }} at the largest. Store {{ eda.focus_store }} (highlighted) is a small,
+  steady store, which made it the coursework's single-store test case.
+</p>
+<div class="card">
+  <div class="title">Weekly sales distribution by store</div>
+  <div class="subtitle">Sorted by median. Boxes show the interquartile range; whiskers extend 1.5 × IQR. Hover for values.</div>
+  <div id="chart-boxes" class="chart"></div>
+</div>
+
+<h2>2 · Four runs from the coursework</h2>
+<p>
+  The assignment crossed two choices: <strong>all stores vs. Store {{ eda.focus_store }}</strong>, and
+  <strong>raw-dollar vs. standardized target</strong>. Each run uses the same 3 → 4 → 2 → 1 ReLU network,
+  Adam, MSE loss, 100 epochs and a 60/40 random split. The chart compares each model's error
+  with the simplest possible forecast: always predicting the training mean.
+</p>
+<div class="card">
+  <div class="title">Model error relative to predicting the mean</div>
+  <div class="subtitle">MAE ÷ baseline MAE. Left of the dashed line means the model beats the baseline.</div>
+  <div id="chart-ratio" class="chart"></div>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Experiment</th><th>Train / test rows</th><th>RMSE</th><th>MAE</th><th>R²</th><th>Baseline MAE</th><th>vs. baseline</th></tr></thead>
+    <tbody>
+    {% for group, label in [('notebook', 'Coursework replication'), ('extended', 'Extended experiments')] %}
+      <tr class="group"><td colspan="7">{{ label }}</td></tr>
+      {% for x in results if x.config.group == group %}
+      <tr>
+        <td>{{ x.config.name }}</td>
+        <td>{{ x.n_train }} / {{ x.n_test }}</td>
+        <td>{{ x.metrics.rmse | usd }}</td>
+        <td>{{ x.metrics.mae | usd }}</td>
+        <td>{{ '%.3f' % x.metrics.r2 }}</td>
+        <td>{{ x.baseline.mae | usd }}</td>
+        <td>{{ '%.2f' % x.ratio }}×</td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>3 · What each model actually learned</h2>
+<p>
+  Pick an experiment to see its predictions against actual sales on the held-out weeks, and its training
+  curve. Points on the dashed diagonal are perfect predictions; a horizontal band means the model
+  outputs roughly the same number every week.
+</p>
+<div class="card">
+  <div class="controls" id="exp-controls" role="group" aria-label="Choose experiment"></div>
+  <div class="grid-2">
+    <div>
+      <div class="title">Predicted vs. actual</div>
+      <div class="subtitle" id="pva-sub"></div>
+      <div id="chart-pva" class="chart tall"></div>
+    </div>
+    <div>
+      <div class="title">Training vs. validation loss</div>
+      <div class="subtitle" id="loss-sub"></div>
+      <div id="chart-loss" class="chart tall"></div>
+    </div>
+  </div>
+</div>
+
+<h2>4 · The signal was there all along</h2>
+<p>
+  Inside Store {{ eda.focus_store }}, each predictor tracks weekly sales closely. These are near-linear
+  relationships, which explains why ordinary least squares does so well and why a network with two
+  hidden ReLU units adds little beyond it.
+</p>
+<div class="card">
+  <div class="title">Store {{ eda.focus_store }}: predictors vs. weekly sales</div>
+  <div class="subtitle">{{ eda.focus_store_rows }} weekly observations. Hover a point to see its week.</div>
+  <div id="chart-focus" class="chart"></div>
+</div>
+
+<div class="callout" style="margin-top:20px">
+  <strong>Caveat: the predictors are partly a clock.</strong> CPI, unemployment and fuel price all move steadily
+  over 2010–2012, so in a single store they partly encode <em>time</em>. The random split (kept from the assignment) lets
+  the model see weeks on both sides of every test week. A chronological split is the honest next test.
+</div>
+
+<h2>5 · Next steps</h2>
+<ul>
+  <li><strong>Chronological split:</strong> train on 2010–2011 and evaluate on 2012.</li>
+  <li><strong>Calendar features:</strong> week of year and holiday flags capture seasonality.</li>
+  <li><strong>Store-aware models:</strong> store embeddings, or clustering stores by size, address the between-store variance.</li>
+  <li><strong>Wider network with early stopping:</strong> the plateaus in the 500-epoch predictions suggest dead ReLU units in the 2-unit layer.</li>
+</ul>
+
+<h2>Reproduce it</h2>
+<pre><code>git clone https://github.com/mauposad/walmart-sales-prediction-mlp.git
+cd walmart-sales-prediction-mlp
+make install
+make pipeline      # ingest → eda → train → report, ~4 min on CPU</code></pre>
+
+<footer>
+  Generated {{ generated }} by <code>walmart-mlp report</code> v{{ version }}.
+  Data: <a href="https://www.kaggle.com/datasets/yasserh/walmart-dataset">Walmart Dataset</a> (Kaggle).
+</footer>
+</main>
+
+<script id="report-data" type="application/json">{{ data_json | safe }}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("report-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const usd = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const usdShort = (v) => Math.abs(v) >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : "$" + Math.round(v / 1e3) + "K";
+  const config = { displayModeBar: false, responsive: true };
+
+  function baseLayout(extra = {}) {
+    const text = css("--text-primary"), muted = css("--text-secondary"), grid = css("--grid");
+    const axis = { gridcolor: grid, zerolinecolor: grid, linecolor: grid, tickfont: { color: muted, size: 12 },
+                   title: { font: { color: muted, size: 12 } }, automargin: true };
+    return Object.assign({
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: getComputedStyle(document.body).fontFamily, color: text, size: 13 },
+      margin: { l: 8, r: 12, t: 8, b: 8 },
+      hoverlabel: { bgcolor: css("--surface-1"), bordercolor: grid, font: { color: text } },
+      xaxis: { ...axis }, yaxis: { ...axis },
+      legend: { orientation: "h", y: 1.08, x: 0, font: { color: muted } },
+      showlegend: false,
+    }, extra);
+  }
+
+  // ---- 1. per-store box plot ------------------------------------------------
+  function drawBoxes() {
+    const b = D.boxes, focus = D.eda.focus_store;
+    const mk = (rows, color, name) => ({
+      type: "box", name, x: rows.map(r => "S" + r.store),
+      q1: rows.map(r => r.q1), median: rows.map(r => r.median), q3: rows.map(r => r.q3),
+      lowerfence: rows.map(r => r.lo), upperfence: rows.map(r => r.hi), mean: rows.map(r => r.mean),
+      marker: { color }, line: { color, width: 1.5 }, fillcolor: color, opacity: 0.85,
+      hoverinfo: "x+y", whiskerwidth: 0.4,
+    });
+    const order = b.map(r => "S" + r.store);
+    Plotly.react($("chart-boxes"), [
+      mk(b.filter(r => r.store !== focus), css("--series-muted"), "Other stores"),
+      mk(b.filter(r => r.store === focus), css("--series-2"), "Store " + focus),
+    ], baseLayout({
+      showlegend: true, boxmode: "overlay",
+      xaxis: { ...baseLayout().xaxis, categoryorder: "array", categoryarray: order, tickangle: -60, tickfont: { size: 10, color: css("--text-secondary") } },
+      yaxis: { ...baseLayout().yaxis, title: { text: "Weekly sales", font: { color: css("--text-secondary"), size: 12 } }, tickformat: "$.2s" },
+    }), config);
+  }
+
+  // ---- 2. error ratio bars --------------------------------------------------
+  function drawRatio() {
+    const rs = D.results;
+    const names = rs.map(r => r.config.name);
+    const ratios = rs.map(r => r.metrics.mae / r.baseline.mae);
+    const colors = rs.map(r => r.config.group === "notebook" ? css("--series-1") : css("--series-2"));
+    const trace = {
+      type: "bar", orientation: "h", y: names, x: ratios, marker: { color: colors, line: { width: 0 } }, showlegend: false,
+      text: ratios.map(v => v.toFixed(2) + "×"), textposition: "outside", cliponaxis: false,
+      textfont: { color: css("--text-primary") },
+      customdata: rs.map(r => [r.metrics.mae, r.baseline.mae, r.metrics.r2]),
+      hovertemplate: "<b>%{y}</b><br>MAE %{customdata[0]:$,.0f}<br>Baseline MAE %{customdata[1]:$,.0f}<br>R² %{customdata[2]:.3f}<extra></extra>",
+    };
+    const legend = [
+      { type: "bar", x: [null], y: [null], name: "Coursework replication", marker: { color: css("--series-1") }, orientation: "h" },
+      { type: "bar", x: [null], y: [null], name: "Extended experiments", marker: { color: css("--series-2") }, orientation: "h" },
+    ];
+    Plotly.react($("chart-ratio"), [trace, ...legend], baseLayout({
+      showlegend: true, bargap: 0.35, margin: { l: 8, r: 12, t: 36, b: 8 },
+      legend: { orientation: "h", y: 1.0, yanchor: "bottom", x: 0.4, font: { color: css("--text-secondary") } },
+      yaxis: { ...baseLayout().yaxis, autorange: "reversed" },
+      xaxis: { ...baseLayout().xaxis, range: [0, Math.max(...ratios) * 1.15], title: { text: "MAE ÷ baseline MAE", font: { color: css("--text-secondary"), size: 12 } } },
+      shapes: [{ type: "line", x0: 1, x1: 1, yref: "paper", y0: 0, y1: 1, line: { color: css("--ref-line"), width: 1.5, dash: "dash" } }],
+      annotations: [{ x: 1, yref: "paper", y: 1, text: "baseline = 1×", showarrow: false, xanchor: "right", yanchor: "bottom", font: { size: 11, color: css("--text-secondary") } }],
+    }), config);
+  }
+
+  // ---- 3. experiment explorer ----------------------------------------------
+  let current = D.results.findIndex(r => r.slug === "store36_std");
+  if (current < 0) current = 0;
+
+  function buildControls() {
+    const wrap = $("exp-controls");
+    wrap.innerHTML = "";
+    D.results.forEach((r, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = r.config.name;
+      b.setAttribute("aria-pressed", String(i === current));
+      b.onclick = () => { current = i; buildControls(); drawExplorer(); };
+      wrap.appendChild(b);
+    });
+  }
+
+  function drawExplorer() {
+    const r = D.results[current];
+    const lo = Math.min(...r.y_test, ...r.y_pred), hi = Math.max(...r.y_test, ...r.y_pred);
+    $("pva-sub").textContent = `${r.n_test} held-out weeks · R² ${r.metrics.r2.toFixed(3)} · MAE ${usd(r.metrics.mae)}`;
+    Plotly.react($("chart-pva"), [
+      { type: "scatter", mode: "lines", x: [lo, hi], y: [lo, hi], name: "Perfect prediction",
+        line: { color: css("--ref-line"), width: 1, dash: "dash" }, hoverinfo: "skip" },
+      { type: "scattergl", mode: "markers", x: r.y_test, y: r.y_pred, name: "Held-out week",
+        marker: { color: css("--series-1"), size: 8, opacity: 0.55, line: { color: css("--surface-1"), width: 1 } },
+        hovertemplate: "Actual %{x:$,.0f}<br>Predicted %{y:$,.0f}<extra></extra>" },
+    ], baseLayout({
+      xaxis: { ...baseLayout().xaxis, title: { text: "Actual weekly sales", font: { color: css("--text-secondary"), size: 12 } }, tickformat: "$.2s" },
+      yaxis: { ...baseLayout().yaxis, title: { text: "Predicted", font: { color: css("--text-secondary"), size: 12 } }, tickformat: "$.2s" },
+    }), config);
+
+    const h = r.history;
+    if (!h.loss) {
+      $("loss-sub").textContent = "Closed-form least squares, so there is no training curve.";
+      Plotly.react($("chart-loss"), [], baseLayout({
+        xaxis: { visible: false }, yaxis: { visible: false },
+        annotations: [{ text: "Linear regression is solved directly,<br>not trained iteratively.", showarrow: false,
+                        xref: "paper", yref: "paper", x: 0.5, y: 0.5, font: { color: css("--text-secondary") } }],
+      }), config);
+      return;
+    }
+    const unit = r.config.standardize_target ? "standardized units²" : "dollars²";
+    $("loss-sub").textContent = `MSE in ${unit} · ${h.loss.length} epochs`;
+    const ep = h.loss.map((_, i) => i + 1);
+    const last = ep.length;
+    Plotly.react($("chart-loss"), [
+      { type: "scatter", mode: "lines", x: ep, y: h.loss, name: "Train", line: { color: css("--series-1"), width: 2 },
+        hovertemplate: "Epoch %{x}<br>Train %{y:.4g}<extra></extra>" },
+      { type: "scatter", mode: "lines", x: ep, y: h.val_loss, name: "Validation", line: { color: css("--series-2"), width: 2 },
+        hovertemplate: "Epoch %{x}<br>Validation %{y:.4g}<extra></extra>" },
+    ], baseLayout({
+      showlegend: true, hovermode: "x unified",
+      xaxis: { ...baseLayout().xaxis, title: { text: "Epoch", font: { color: css("--text-secondary"), size: 12 } } },
+      yaxis: { ...baseLayout().yaxis, type: r.config.standardize_target ? "linear" : "log", exponentformat: "power" },
+      annotations: [
+        { x: last, y: r.config.standardize_target ? h.loss[last - 1] : Math.log10(h.loss[last - 1]), text: "Train", showarrow: false, xanchor: "right", yanchor: "bottom", font: { size: 11, color: css("--text-primary") } },
+        { x: last, y: r.config.standardize_target ? h.val_loss[last - 1] : Math.log10(h.val_loss[last - 1]), text: "Validation", showarrow: false, xanchor: "right", yanchor: "top", font: { size: 11, color: css("--text-primary") } },
+      ],
+    }), config);
+  }
+
+  // ---- 4. focus-store small multiples ---------------------------------------
+  function drawFocus() {
+    const f = D.focus, feats = ["CPI", "Unemployment", "Fuel_Price"];
+    const corr = D.eda.corr_focus_store;
+    const traces = feats.map((c, i) => ({
+      type: "scatter", mode: "markers", x: f[c], y: f.Weekly_Sales, xaxis: "x" + (i ? i + 1 : ""), yaxis: "y",
+      marker: { color: css("--series-1"), size: 8, opacity: 0.65, line: { color: css("--surface-1"), width: 1 } },
+      customdata: f.date, name: c,
+      hovertemplate: `Week of %{customdata}<br>${c.replace("_", " ")} %{x}<br>Sales %{y:$,.0f}<extra></extra>`,
+    }));
+    const domains = [[0, 0.3], [0.35, 0.65], [0.7, 1]];
+    const L = baseLayout({
+      yaxis: { ...baseLayout().yaxis, title: { text: "Weekly sales", font: { color: css("--text-secondary"), size: 12 } }, tickformat: "$.2s" },
+      margin: { l: 8, r: 12, t: 28, b: 8 },
+      annotations: feats.map((c, i) => ({
+        text: `<b>${c.replace("_", " ")}</b>  r = ${corr[c] >= 0 ? "+" : ""}${corr[c].toFixed(2)}`,
+        xref: "paper", yref: "paper", x: (domains[i][0] + domains[i][1]) / 2, y: 1.02,
+        xanchor: "center", yanchor: "bottom", showarrow: false,
+        font: { size: 12, color: css("--text-primary") },
+      })),
+    });
+    feats.forEach((_, i) => {
+      L["xaxis" + (i ? i + 1 : "")] = { ...baseLayout().xaxis, domain: domains[i], anchor: "y" };
+    });
+    Plotly.react($("chart-focus"), traces, L, config);
+  }
+
+  function drawAll() { drawBoxes(); drawRatio(); buildControls(); drawExplorer(); drawFocus(); }
+
+  // ---- theme ------------------------------------------------------------------
+  const root = document.documentElement;
+  const stored = localStorage.getItem("theme");
+  if (stored) root.dataset.theme = stored;
+  $("theme-toggle").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("theme", root.dataset.theme);
+    drawAll();
+  };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+  drawAll();
+})();
+</script>
+</body>
+</html>
