@@ -33,7 +33,7 @@ tested pipeline and digs into *why* the original results came out the way they d
 2. **The coursework's "best" model had actually learned nothing.** Run 4 looked like a
    win on RMSE, but it outputs a near-constant ~$378K: exactly what you get by predicting
    the mean. Comparing against a naive baseline exposes this immediately.
-3. **It was undertrained, not under-informed.** Store 36 has 86 training rows, so at batch size 50
+3. **It was undertrained, not under-informed.** Store 36 has 85 training rows, so at batch size 50
    100 epochs is only ~200 gradient steps. Training for 500 epochs takes R² from −0.06 to **0.78**.
 4. **A linear model is still better.** OLS on the same three features reaches R² 0.82. Within
    one store the relationship is close to linear (CPI vs. sales: r = −0.92), so the MLP adds
