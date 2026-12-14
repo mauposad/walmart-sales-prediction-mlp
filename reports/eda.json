@@ -1,0 +1,294 @@
+{
+  "n_rows": 6435,
+  "n_stores": 45,
+  "date_min": "2010-02-05",
+  "date_max": "2012-10-26",
+  "sales_mean": 1046964.8775617715,
+  "sales_min": 209986.25,
+  "sales_max": 3818686.45,
+  "between_store_variance_share": 0.9168467156379627,
+  "corr_all_stores": {
+    "CPI": -0.0726,
+    "Unemployment": -0.1062,
+    "Fuel_Price": 0.0095
+  },
+  "focus_store": 36,
+  "focus_store_rows": 143,
+  "corr_focus_store": {
+    "CPI": -0.9151,
+    "Unemployment": 0.8337,
+    "Fuel_Price": -0.7275
+  },
+  "corr_per_store": [
+    {
+      "Store": 1,
+      "CPI": 0.2254,
+      "Unemployment": -0.098,
+      "Fuel_Price": 0.1246
+    },
+    {
+      "Store": 2,
+      "CPI": -0.0624,
+      "Unemployment": 0.0663,
+      "Fuel_Price": -0.1964
+    },
+    {
+      "Store": 3,
+      "CPI": 0.3172,
+      "Unemployment": -0.2304,
+      "Fuel_Price": 0.1409
+    },
+    {
+      "Store": 4,
+      "CPI": 0.3512,
+      "Unemployment": -0.337,
+      "Fuel_Price": 0.2115
+    },
+    {
+      "Store": 5,
+      "CPI": 0.3083,
+      "Unemployment": -0.207,
+      "Fuel_Price": 0.1674
+    },
+    {
+      "Store": 6,
+      "CPI": -0.0114,
+      "Unemployment": 0.0443,
+      "Fuel_Price": -0.1034
+    },
+    {
+      "Store": 7,
+      "CPI": 0.289,
+      "Unemployment": -0.1654,
+      "Fuel_Price": 0.1104
+    },
+    {
+      "Store": 8,
+      "CPI": 0.1203,
+      "Unemployment": -0.0526,
+      "Fuel_Price": 0.0298
+    },
+    {
+      "Store": 9,
+      "CPI": 0.2948,
+      "Unemployment": -0.1915,
+      "Fuel_Price": 0.2054
+    },
+    {
+      "Store": 10,
+      "CPI": -0.1154,
+      "Unemployment": 0.1319,
+      "Fuel_Price": -0.1851
+    },
+    {
+      "Store": 11,
+      "CPI": 0.0698,
+      "Unemployment": -0.0203,
+      "Fuel_Price": -0.0413
+    },
+    {
+      "Store": 12,
+      "CPI": 0.0841,
+      "Unemployment": -0.0093,
+      "Fuel_Price": 0.0151
+    },
+    {
+      "Store": 13,
+      "CPI": 0.164,
+      "Unemployment": -0.1716,
+      "Fuel_Price": 0.0765
+    },
+    {
+      "Store": 14,
+      "CPI": -0.4198,
+      "Unemployment": 0.2108,
+      "Fuel_Price": -0.3503
+    },
+    {
+      "Store": 15,
+      "CPI": -0.1745,
+      "Unemployment": 0.0789,
+      "Fuel_Price": -0.1904
+    },
+    {
+      "Store": 16,
+      "CPI": 0.1243,
+      "Unemployment": -0.0709,
+      "Fuel_Price": -0.0024
+    },
+    {
+      "Store": 17,
+      "CPI": 0.3486,
+      "Unemployment": -0.2636,
+      "Fuel_Price": 0.3116
+    },
+    {
+      "Store": 18,
+      "CPI": -0.1935,
+      "Unemployment": 0.1392,
+      "Fuel_Price": -0.2751
+    },
+    {
+      "Store": 19,
+      "CPI": -0.1553,
+      "Unemployment": 0.1015,
+      "Fuel_Price": -0.1907
+    },
+    {
+      "Store": 20,
+      "CPI": 0.0587,
+      "Unemployment": -0.0953,
+      "Fuel_Price": -0.0135
+    },
+    {
+      "Store": 21,
+      "CPI": -0.1636,
+      "Unemployment": 0.2184,
+      "Fuel_Price": -0.1365
+    },
+    {
+      "Store": 22,
+      "CPI": -0.0386,
+      "Unemployment": 0.039,
+      "Fuel_Price": -0.0749
+    },
+    {
+      "Store": 23,
+      "CPI": 0.0842,
+      "Unemployment": -0.0772,
+      "Fuel_Price": 0.0184
+    },
+    {
+      "Store": 24,
+      "CPI": -0.0137,
+      "Unemployment": -0.0123,
+      "Fuel_Price": -0.105
+    },
+    {
+      "Store": 25,
+      "CPI": -0.0109,
+      "Unemployment": -0.005,
+      "Fuel_Price": -0.0843
+    },
+    {
+      "Store": 26,
+      "CPI": 0.132,
+      "Unemployment": -0.0669,
+      "Fuel_Price": 0.0235
+    },
+    {
+      "Store": 27,
+      "CPI": -0.2131,
+      "Unemployment": -0.0143,
+      "Fuel_Price": -0.2272
+    },
+    {
+      "Store": 28,
+      "CPI": -0.0959,
+      "Unemployment": 0.1367,
+      "Fuel_Price": -0.1427
+    },
+    {
+      "Store": 29,
+      "CPI": -0.0725,
+      "Unemployment": 0.0847,
+      "Fuel_Price": -0.0921
+    },
+    {
+      "Store": 30,
+      "CPI": -0.2982,
+      "Unemployment": 0.2019,
+      "Fuel_Price": -0.4314
+    },
+    {
+      "Store": 31,
+      "CPI": 0.1329,
+      "Unemployment": -0.0647,
+      "Fuel_Price": 0.1096
+    },
+    {
+      "Store": 32,
+      "CPI": 0.1968,
+      "Unemployment": -0.0995,
+      "Fuel_Price": 0.118
+    },
+    {
+      "Store": 33,
+      "CPI": -0.0523,
+      "Unemployment": 0.1012,
+      "Fuel_Price": -0.0599
+    },
+    {
+      "Store": 34,
+      "CPI": 0.1154,
+      "Unemployment": 0.017,
+      "Fuel_Price": 0.0137
+    },
+    {
+      "Store": 35,
+      "CPI": -0.4241,
+      "Unemployment": 0.4839,
+      "Fuel_Price": -0.4982
+    },
+    {
+      "Store": 36,
+      "CPI": -0.9151,
+      "Unemployment": 0.8337,
+      "Fuel_Price": -0.7275
+    },
+    {
+      "Store": 37,
+      "CPI": 0.2445,
+      "Unemployment": -0.2213,
+      "Fuel_Price": 0.2082
+    },
+    {
+      "Store": 38,
+      "CPI": 0.8128,
+      "Unemployment": -0.7853,
+      "Fuel_Price": 0.6972
+    },
+    {
+      "Store": 39,
+      "CPI": 0.428,
+      "Unemployment": -0.3847,
+      "Fuel_Price": 0.2667
+    },
+    {
+      "Store": 40,
+      "CPI": 0.1133,
+      "Unemployment": -0.1125,
+      "Fuel_Price": 0.0296
+    },
+    {
+      "Store": 41,
+      "CPI": 0.3923,
+      "Unemployment": -0.3506,
+      "Fuel_Price": 0.3057
+    },
+    {
+      "Store": 42,
+      "CPI": 0.3609,
+      "Unemployment": -0.3564,
+      "Fuel_Price": 0.323
+    },
+    {
+      "Store": 43,
+      "CPI": -0.2857,
+      "Unemployment": -0.202,
+      "Fuel_Price": -0.342
+    },
+    {
+      "Store": 44,
+      "CPI": 0.7401,
+      "Unemployment": -0.7801,
+      "Fuel_Price": 0.6074
+    },
+    {
+      "Store": 45,
+      "CPI": -0.0235,
+      "Unemployment": -0.004,
+      "Fuel_Price": -0.0467
+    }
+  ]
+}
